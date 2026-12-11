@@ -33,30 +33,33 @@ public sealed class Esp32UnityController : MonoBehaviour
             TryConnect();
         }
     }
+[SerializeField] private float sendIntervalSeconds = 0.08f;
+private float nextSendTime;
+private float lastSteering = float.NaN, lastThrottle = float.NaN;
 
-    public void SetControls(float steering, float throttle)
-    {
-        if (!IsReady)
-        {
-            return;
-        }
+public void SetControls(float steering, float throttle)
+{
+    if (!IsReady) return;
+    if (Time.unscaledTime < nextSendTime) return;
 
-        var message = new ControlMessage
-        {
-            data = new ControlData
-            {
-                steering = Mathf.Clamp(steering, -1f, 1f),
-                throttle = Mathf.Clamp(throttle, -1f, 1f)
-            }
-        };
+    steering = Mathf.Clamp(steering, -1f, 1f);
+    throttle = Mathf.Clamp(throttle, -1f, 1f);
+    if (Mathf.Approximately(steering, lastSteering) &&
+        Mathf.Approximately(throttle, lastThrottle)) return;
 
-        _ = SendTextAsync(socket, JsonUtility.ToJson(message));
-    }
+    lastSteering = steering;
+    lastThrottle = throttle;
+    nextSendTime = Time.unscaledTime + sendIntervalSeconds;
+
+    var message = new ControlMessage { data = new ControlData { steering = steering, throttle = throttle } };
+    _ = SendTextAsync(socket, JsonUtility.ToJson(message));
+}
 
     public void SetReverse(bool reverse)
     {
         if (!IsReady)
         {
+            Debug.LogWarning("No se puede enviar el cambio de marcha a la ESP32: la conexión no está lista.");
             return;
         }
 
@@ -151,6 +154,7 @@ public sealed class Esp32UnityController : MonoBehaviour
         try
         {
             await connection.SendText(message);
+            Debug.Log($"Mensaje enviado a la ESP32: {message}");
         }
         catch (Exception exception)
         {

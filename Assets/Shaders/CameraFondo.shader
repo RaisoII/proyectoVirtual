@@ -8,7 +8,7 @@ Shader "Custom/CameraFondo"
         _FondoColor ("Color Fuera de Camara", Color) = (0.05, 0.05, 0.05, 1)
         [Toggle] _PreviewMargenes ("Vista previa de margenes", Float) = 1.0
         _RotacionY ("Ajuste Horizontal (Grados)", Range(-180, 180)) = 0.0
-        _RotacionX ("Ajuste Vertical (Grados)", Range(-90, 90)) = 0.0
+        _RotacionX ("Ajuste Vertical (Grados)", Range(-120, 90)) = 0.0
     }
     SubShader
     {
